@@ -984,6 +984,9 @@ static bool process_set_config(uint8_t rhport, uint8_t cfg_num)
   // Parse configuration descriptor
   _usbd_dev.remote_wakeup_support = (desc_cfg->bmAttributes & TUSB_DESC_CONFIG_ATT_REMOTE_WAKEUP) ? 1u : 0u;
   _usbd_dev.self_powered          = (desc_cfg->bmAttributes & TUSB_DESC_CONFIG_ATT_SELF_POWERED ) ? 1u : 0u;
+  // Default remote wakeup enabled when we support it so we can wake host (e.g. Xbox 360) that may not send SET_FEATURE before going to standby.
+  if (_usbd_dev.remote_wakeup_support)
+    _usbd_dev.remote_wakeup_en = 1u;
 
   // Parse interface descriptor
   uint8_t const * p_desc   = ((uint8_t const*) desc_cfg) + sizeof(tusb_desc_configuration_t);
